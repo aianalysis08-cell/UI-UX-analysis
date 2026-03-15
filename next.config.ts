@@ -15,12 +15,11 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  // These packages use native binaries and must NOT be bundled by webpack.
-  // playwright-core and @sparticuz/chromium are used server-side only.
+  // Prevent webpack from bundling native binary packages
   serverExternalPackages: [
     'playwright',
     'playwright-core',
-    '@sparticuz/chromium',
+    '@sparticuz/chromium-min',
   ],
 }
 

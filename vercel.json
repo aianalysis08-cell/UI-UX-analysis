@@ -3,13 +3,15 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "regions": ["iad1"],
+  "regions": [
+    "iad1"
+  ],
   "functions": {
     "src/app/api/analyze/route.ts": {
       "maxDuration": 60
     },
     "src/app/api/screenshot/route.ts": {
-      "maxDuration": 45
+      "maxDuration": 60
     },
     "src/app/api/export/[id]/route.ts": {
       "maxDuration": 30
