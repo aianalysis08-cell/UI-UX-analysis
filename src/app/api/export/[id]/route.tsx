@@ -1,11 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerClient } from '@supabase/ssr'
 import { cookies } from 'next/headers'
-import { renderToStream } from '@react-pdf/renderer'
+import { renderToBuffer } from '@react-pdf/renderer'
 import { GenerateReport } from '@/lib/pdf/generateReport'
 import type { Database } from '@/types/database'
 import type { UXReport } from '@/types/report'
 
+// Force v2 re-re-compile to settle Turbopack issues
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -49,9 +50,10 @@ export async function GET(
       return NextResponse.json({ error: 'Report not found' }, { status: 404 })
     }
 
-    const stream = await renderToStream(<GenerateReport report={report as unknown as UXReport} />)
+    // Use renderToBuffer for better stability in Route Handlers
+    const buffer = await renderToBuffer(<GenerateReport report={report as unknown as UXReport} />)
 
-    return new Response(stream as unknown as ReadableStream, {
+    return new Response(buffer as any, {
       headers: {
         'Content-Type': 'application/pdf',
         'Content-Disposition': `attachment; filename="critiqux-${(report as any).id}.pdf"`,
@@ -59,6 +61,7 @@ export async function GET(
     })
   } catch (error) {
     console.error('PDF Export Error:', error)
-    return NextResponse.json({ error: 'Internal server error' }, { status: 500 })
+    const message = error instanceof Error ? error.message : 'Unknown PDF error'
+    return NextResponse.json({ error: 'Internal server error', reason: message }, { status: 500 })
   }
 }
