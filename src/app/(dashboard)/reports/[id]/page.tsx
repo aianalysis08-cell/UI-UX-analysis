@@ -14,6 +14,7 @@ import { RecommendationList } from '@/components/report/RecommendationList'
 import { HeatmapOverlay } from '@/components/report/HeatmapOverlay'
 import { UXChatPanel } from '@/components/report/UXChatPanel'
 import { LoadingSpinner } from '@/components/shared/LoadingSpinner'
+import { downloadReportAsPDF } from '@/lib/pdf/generateReport'
 
 export default function ReportDetailPage() {
   const { id } = useParams()
@@ -43,19 +44,7 @@ export default function ReportDetailPage() {
   const handleExportPDF = async () => {
     try {
       setExporting(true)
-      const res = await fetch(`/api/export/${report.id}`)
-      if (!res.ok) throw new Error('Export failed')
-      
-      // trigger download
-      const blob = await res.blob()
-      const url = window.URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.style.display = 'none'
-      a.href = url
-      a.download = `CritiqUX-${report.id.substring(0, 8)}.pdf`
-      document.body.appendChild(a)
-      a.click()
-      window.URL.revokeObjectURL(url)
+      await downloadReportAsPDF('report-container', `CritiqUX-${report.id.substring(0, 8)}.pdf`)
     } catch (err) {
       console.error('PDF Export Error', err)
       alert('Failed to generate PDF export.')
@@ -86,7 +75,7 @@ export default function ReportDetailPage() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto p-4 lg:p-6 xl:p-8 space-y-6 pb-24 md:pb-12 fade-in">
+    <div id="report-container" className="max-w-7xl mx-auto p-4 lg:p-6 xl:p-8 space-y-6 pb-24 md:pb-12 fade-in">
       {/* Header Actions */}
       <div className="flex flex-wrap items-center justify-between gap-4 sticky top-0 bg-[var(--bg-base)]/80 backdrop-blur-md z-30 py-4 -mx-4 px-4 lg:-mx-6 lg:px-6 xl:-mx-8 xl:px-8 border-b border-[var(--border-subtle)] md:border-none md:static md:bg-transparent md:backdrop-blur-none md:p-0">
         <Link 

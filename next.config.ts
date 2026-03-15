@@ -15,7 +15,7 @@ const nextConfig: NextConfig = {
       },
     ],
   },
-  serverExternalPackages: ['playwright', '@react-pdf/renderer'],
+  serverExternalPackages: ['playwright'],
 }
 
 export default nextConfig
