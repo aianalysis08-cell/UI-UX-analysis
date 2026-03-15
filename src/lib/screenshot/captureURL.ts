@@ -40,17 +40,17 @@ export async function captureURL(
     throw new CaptureError(`Invalid URL: ${url}`)
   }
 
-  // Note: The new captureFullPage currently handles its own viewport (fixed at 1440x900)
-  // which matches the user's requirement for standard desktop above-the-fold capture.
-  
+  const viewportSize =
+    viewport === 'desktop' ? { width: 1440, height: 900 } : { width: 390, height: 844 }
+
   try {
-    const { imageBase64 } = await captureFullPage(normalizedUrl)
+    const { imageBase64 } = await captureFullPage(normalizedUrl, viewport)
     const buffer = Buffer.from(imageBase64, 'base64')
 
     return {
       buffer,
-      width: 1440,
-      height: 900,
+      width: viewportSize.width,
+      height: viewportSize.height,
       url: normalizedUrl,
     }
   } catch (err) {
